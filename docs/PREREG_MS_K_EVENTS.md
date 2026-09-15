@@ -139,3 +139,97 @@ syntetycznym, znanym sygnale w sposób stabilny między seedami.
 To NIE jest jeszcze wynik na realnych danych — kontrola pozytywna
 uzasadnia tylko, że sam pomiar działa poprawnie, zanim zostanie użyty
 do sekcji 5 (pytanie eksploracyjne) na prawdziwym sygnale M/S.
+
+## 9. Wynik na realnych danych #1: sejsmika (Ridgecrest 2019)
+
+Sygnał: `TIMDR-Earthquake-Core/data/ridgecrest_2019/real_waveform_CLC_RIO/`
+(stacje CLC, RIO), realne przebiegi sejsmiczne, `fs=100Hz`, `n=36001`
+(360s), równomiernie próbkowane — jedyne lokalnie dostępne realne dane
+tej długości/gęstości, wybrane bez porównywania z innymi kandydatami
+przed uruchomieniem. `k=2.0`, `window=64` — bez zmian względem sekcji 3.
+
+- CLC: 11 zdarzeń, `ratio: min=1.851 mediana=3.134 mean=3.387 max=6.398 std=1.260`
+- RIO: 27 zdarzeń, `ratio: min=0.339 mediana=1.866 mean=2.670 max=9.186 std=2.075`
+
+Rozkład ROZJECHANY (std 1.26/2.08 wobec std=0.041 kontroli pozytywnej —
+rząd wielkości szerzej), z jednym wynikiem RIO poniżej granicy Gabora
+(0.339, niemożliwe w granicy ciągłej — artefakt dyskretyzacji/brzegu
+okna przy niegaussowskim kształcie realnego zdarzenia, nie złamanie
+fizyki). Odczyt wg sekcji 5: brak wyraźnej, wąskiej struktury na tej
+domenie.
+
+## 10. Weryfikacja: niezmienniczość `ratio` względem wyboru stałej czasowej dt
+
+Zanim porównano kolejne domeny (różniące się dt o kilka rzędów
+wielkości — 1/12000s dla łożysk, 0.01s dla sejsmiki, 3600s dla danych
+godzinowych) sprawdzono WPROST, czy `ratio` w ogóle zależy od wyboru
+dt, czy to tylko jednostka.
+
+Wyprowadzenie: `temporal_spread` liczy `Delta_t` na `t=arange(n)*dt`
+(skaluje się jak `dt`), `fft_modalities` liczy częstotliwości przez
+`rfftfreq(n,d=dt)` (skaluje się jak `1/dt`), więc `Delta_f` skaluje się
+jak `1/dt`. Iloczyn `Delta_t*Delta_f` powinien być DOKŁADNIE
+niezmienniczy względem dt.
+
+Test: to samo okno (realny sygnał łożyska, `ball_fault`, próbka
+zdarzenia nr 1) policzone z czterema różnymi wartościami dt (`1/12000`,
+`1`, `0.01`, `3600`) — wynik:
+
+`ratio=48.696675` identyczne do 6 miejsc po przecinku dla WSZYSTKICH
+czterech dt.
+
+**Wniosek**: `ratio` jest z konstrukcji dokładnie niezmiennicze względem
+wyboru stałej czasowej — dt jest tylko jednostką, nie ma żadnego wpływu
+na wynik. Ogromne różnice `ratio` między domenami (sejsmika ~1–9,
+łożyska ~12–60) NIE są artefaktem "złego dt" — odzwierciedlają różnice
+w KSZTAŁCIE okna w przestrzeni PRÓBEK (ile oscylacji mieści się w
+stałym oknie N=64 próbek), niezależnie od tego, jaką fizyczną jednostkę
+czasu reprezentuje jedna próbka. To ważne, bo N=64 to zawsze 64 próbki,
+ale różny fizyczny czas trwania w różnych domenach (5.3ms dla łożysk
+przy 12kHz, 0.64s dla sejsmiki, 64h dla danych godzinowych) — a mimo to
+sam pomiar `ratio` jest od tego wyboru niezależny.
+
+## 11. Wynik na realnych danych #2 i #3: wibracje łożysk (CWRU) i finanse (BTC/USD)
+
+Wybrane PRZED uruchomieniem, bez podglądania wyników: wszystkie 4 pliki
+CWRU (nie wybiórczo) + BTC/USD godzinowy (`close`, już użyty wcześniej
+w `deliverable_timdr_finanse`). Pominięte z jawnie podanych, nie
+wynikowych powodów: NASA battery capacity (73 próbek < wymagany margines
+`window//2+5=37` z obu stron przy `window=64` — fizycznie za krótkie dla
+zamrożonego okna), CMAPSS (wielowymiarowe, wybór jednego czujnika byłby
+arbitralny), NEXRAD SPC (katalog dyskretnych zdarzeń, nie ciągły szereg).
+
+**CWRU łożyska (12 kHz, DE, pierwsze 1536 próbek, `k=2.0`, `window=64`,
+bez zmian):**
+
+- normal: 4 zdarzenia, `ratio: min=11.777 mediana=16.539 mean=15.730 max=18.064 std=2.370`
+- ball_fault: 4 zdarzenia, `ratio: min=46.660 mediana=49.742 mean=51.499 max=59.853 std=5.039`
+- inner_race_fault: 0 zaakceptowanych zdarzeń (klastry anomalii zbyt gęste/nieizolowane w 1536-próbkowej serii)
+- outer_race_fault: 1 zdarzenie, `ratio=45.276`
+
+**BTC/USD godzinowy (n=720, `close`):** 27/720 oflagowanych próbek,
+0 zaakceptowanych zdarzeń (brak izolowanych klastrów spełniających
+kryteria z sekcji 2 w tej serii).
+
+**Podsumowanie po 3 realnych domenach (sejsmika, łożyska, finanse) +
+kontroli pozytywnej:**
+
+| Domena | N zdarzeń | mediana ratio | std ratio |
+|---|---|---|---|
+| kontrola pozytywna (syntetyczna) | 20 | 1.326 | 0.041 |
+| sejsmika CLC | 11 | 3.134 | 1.260 |
+| sejsmika RIO | 27 | 1.866 | 2.075 |
+| łożyska normal | 4 | 16.539 | 2.370 |
+| łożyska ball_fault | 4 | 49.742 | 5.039 |
+| łożyska outer_race | 1 | 45.276 | 0.000 (n=1) |
+| BTC/USD godzinowy | 0 | — | — |
+
+Żadna z trzech realnych domen nie odtwarza wąskości kontroli
+pozytywnej — rozrzut rośnie z domeną (sejsmika rząd wielkości szerzej,
+łożyska prawie dwa rzędy wielkości powyżej granicy Gabora). Potwierdzone
+w sekcji 10, że to NIE jest artefakt wyboru dt. Odczyt wg sekcji 5:
+konsekwentnie ROZJECHANY na każdej z trzech przetestowanych realnych
+domen — most Fouriera w tej konkretnej definicji zdarzenia (okno wokół
+klastra `anomalia_flags`) nie ma na razie samodzielnej, stabilnej treści
+poza sygnałem syntetycznym zaprojektowanym tak, by ją mieć. Krok do
+GS-Matrix/Im(λ) pozostaje przedwczesny na tym etapie.

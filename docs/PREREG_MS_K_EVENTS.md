@@ -233,3 +233,65 @@ domen — most Fouriera w tej konkretnej definicji zdarzenia (okno wokół
 klastra `anomalia_flags`) nie ma na razie samodzielnej, stabilnej treści
 poza sygnałem syntetycznym zaprojektowanym tak, by ją mieć. Krok do
 GS-Matrix/Im(λ) pozostaje przedwczesny na tym etapie.
+
+## 12. Rozszerzenie: filtr kształtu (test "czy istnieje klasa realnych zdarzeń bliższych impulsowi")
+
+Operacjonalizacja wariantu "zawęzić definicję zdarzenia do czegoś
+bliższego idealnemu impulsowi" (dodatkowe kryterium kształtu, nie nowa
+domena) — zastosowana do OKIEN JUŻ ZEBRANYCH w sekcjach 9 i 11 (żadnych
+nowych danych, żadnego dobierania domeny pod wynik).
+
+**Metryka kształtu**: liczba przejść przez zero sygnału wyśrodkowanego
+(`x_window - mean(x_window)`) w obrębie okna — pojedynczy, czysty
+impuls gaussowski (dominujący nad szumem tła) przecina swoją średnią
+DOKŁADNIE 2 razy (wejście w impuls, wyjście z niego), bez oscylacji.
+
+**Kalibracja progu na kontroli pozytywnej (PRZED dotknięciem realnych
+okien)**: przy SNR z sekcji 6 (`amplitude/noise_sigma=60`) wszystkie
+20/20 okien kontroli pozytywnej dają dokładnie 2 przejścia przez zero
+(zero wariancji). Sprawdzono dodatkowo wrażliwość na szum (osobny test,
+też na sygnale syntetycznym): przy `noise_sigma` podniesionym do 0.15
+mediana zostaje 2, ale maksimum rośnie do 6; przy 0.3 i wyżej rozjeżdża
+się całkowicie. Stąd DWA zamrożone progi, oba ustalone z tej kalibracji,
+zanim policzono je na realnych oknach: **ścisły** (`zero-crossings<=2`,
+dokładne dopasowanie do czystego przypadku) i **luźny** (`<=4`, margines
+na realny szum tła).
+
+**Wynik (zastosowany raz, bez iterowania po progu po zobaczeniu
+wyniku)** — z 47 okien zebranych łącznie w sekcjach 9+11:
+
+| domena | N okien | N zc≤2 | N zc≤4 |
+|---|---|---|---|
+| sejsmika CLC | 11 | 3 | 7 |
+| sejsmika RIO | 27 | 19 | 26 |
+| łożyska normal | 4 | 0 | 0 |
+| łożyska ball_fault | 4 | 0 | 0 |
+| łożyska outer_race | 1 | 0 | 0 |
+| łożyska inner_race | 0 | 0 | 0 |
+| BTC/USD godzinowy | 0 | 0 | 0 |
+
+**Łożyska i BTC: ZERO okien przechodzi nawet luźny próg** — żadne
+zaakceptowane okno z tych domen nie przypomina nawet z grubsza
+pojedynczego impulsu (potwierdza hipotezę, że ciągłe sygnały
+oscylacyjne/wieloczęstotliwościowe strukturalnie nie produkują takich
+zdarzeń, niezależnie od progu anomalii).
+
+**Sejsmika (jedyna domena z ocalałymi oknami)**:
+- próg ścisły (N=22): `ratio: min=0.339 mediana=1.799 mean=2.283 max=6.117 std=1.569`
+- próg luźny (N=33): `ratio: min=0.339 mediana=2.335 mean=2.714 max=9.186 std=1.890`
+
+**Uczciwy odczyt**: filtr kształtu ZAWĘŻA rozkład względem sejsmiki bez
+filtra (std spada z ~1.26–2.08 do ~1.57–1.89 — spadek jest częściowy,
+nie eliminuje rozrzutu), ale NIE odtwarza wąskości kontroli pozytywnej
+(std=0.041) — nadal blisko 40-krotny rozstęp między min i max, nadal
+jeden wynik poniżej granicy Gabora mimo przejścia ścisłego filtru
+kształtu (co wskazuje na artefakt dyskretyzacji/brzegu okna niezależny
+od kształtu, nie tylko na "nieczysty" kształt zdarzenia). To wynik
+POŚREDNI: nie potwierdza czysto "istnieje klasa realnych zdarzeń, dla
+której most Fouriera ma treść", ale też nie odrzuca tego czysto —
+sejsmika po filtrze jest bliżej kontroli pozytywnej niż przed filtrem,
+łożyska/finanse odpadają całkowicie już na poziomie samego kształtu, nie
+tylko wartości ratio.
+
+Nie iterowano progu zero-crossings po zobaczeniu tych wyników — oba
+progi (2 i 4) były ustalone przed uruchomieniem na realnych oknach.

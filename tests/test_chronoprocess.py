@@ -127,7 +127,7 @@ def test_signal_rate_uses_actual_nonuniform_time_intervals():
 
 def test_signal_acceleration_uses_midpoint_time_spacing():
     cp = Chronoprocess(T=[0.0, 1.0, 3.0], signal=[0.0, 2.0, 8.0])
-    np.testing.assert_allclose(cp.x_acceleration(), np.array([2.0 / 1.5]))
+    np.testing.assert_allclose(cp.x_acceleration(), np.array([1.0 / 1.5]))
 
 def test_signal_rejects_mismatched_length():
     with pytest.raises(ValueError):

@@ -96,6 +96,7 @@ class Chronoprocess:
     """
 
     T: np.ndarray
+    signal: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         self.T = np.asarray(self.T, dtype=float)
@@ -103,6 +104,36 @@ class Chronoprocess:
             raise ValueError("T musi byc jednowymiarowa tablica")
         if self.T.size < 2:
             raise ValueError("Chronoproces wymaga >= 2 punktow nosnika T")
+        if not np.all(np.isfinite(self.T)):
+            raise ValueError("T musi zawierac wylacznie skonczone znaczniki")
+        with np.errstate(over="ignore", invalid="ignore"):
+            intervals = np.diff(self.T)
+        if not np.all(np.isfinite(intervals)) or np.any(intervals <= 0):
+            raise ValueError("T musi miec skonczone, scisle dodatnie odstepy czasu")
+        if self.signal is not None:
+            self.signal = np.asarray(self.signal, dtype=float)
+            if self.signal.ndim != 1 or self.signal.size != self.T.size:
+                raise ValueError("signal musi byc jednowymiarowy i miec tyle probek co T")
+            if not np.all(np.isfinite(self.signal)):
+                raise ValueError("signal musi zawierac wylacznie skonczone wartosci")
+
+    # ------------------------------------------------------------
+    # Rzut M/S -- dynamika rzeczywistego sygnalu na nosniku T
+    # ------------------------------------------------------------
+
+    def x_rate(self) -> np.ndarray:
+        """Pierwsza roznica sygnalu podzielona przez rzeczywisty odstep T."""
+        if self.signal is None:
+            raise ValueError("x_rate wymaga podania signal przy tworzeniu Chronoprocess")
+        return np.diff(self.signal) / np.diff(self.T)
+
+    def x_acceleration(self) -> np.ndarray:
+        """Zmiana predkosci sygnalu na srodkach kolejnych przedzialow T."""
+        if self.signal is None:
+            raise ValueError("x_acceleration wymaga podania signal przy tworzeniu Chronoprocess")
+        rate = self.x_rate()
+        midpoint_intervals = (self.T[2:] - self.T[:-2]) / 2.0
+        return np.diff(rate) / midpoint_intervals
 
     # ------------------------------------------------------------
     # Rzut M/S -- tempo/drift (TIMDR-Math-Formalism.chronosignal)

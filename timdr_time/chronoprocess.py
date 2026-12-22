@@ -34,11 +34,11 @@ TIMDR-Geometry-Formalism i TIMDR-Modal-Formalism jako repo-siostry pod
 tym samym katalogiem nadrzednym (patrz _bootstrap.py) -- nie jest
 samodzielny i nie duplikuje ich kodu.
 
-UWAGA O WYKONANIU: napisane bez dostepu do sandboxa bash w tej sesji,
-odtad faktycznie uruchomione przez uzytkownika
-(`pytest tests/test_chronoprocess.py -v`) i ZWERYFIKOWANE -- 8/8
-testow przeszlo, w tym import miedzy trzema repo-siostrami i wszystkie
-trzy delegacje (x_tempo/x_drift, gamma_surface, phi_phase/phi_interference).
+UWAGA O WYKONANIU: historyczna wersja bazowa byla uruchomiona przez
+uzytkownika (8/8 testow). Rozszerzenie signal/x_rate/x_acceleration
+oraz nowe testy dodano pozniej; ich wykonanie w lokalnym srodowisku
+repozytoriow siostrzanych pozostaje do potwierdzenia. Nie traktuj
+historycznego wyniku 8/8 jako wyniku testow po tej zmianie.
 """
 from __future__ import annotations
 

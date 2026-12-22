@@ -115,3 +115,34 @@ def test_phi_interference_matches_interference_directly():
     m2 = Modality(f=1.0, phi=np.pi / 2, A=3.0)
     result = cp.phi_interference([m1, m2])
     np.testing.assert_allclose(result, np.array([3.0, 2.0]), atol=1e-9)
+
+
+# ---------------------------------------------------------------------
+# Rzut M/S -- rzeczywisty sygnal x(T), nie tylko znaczniki nosnika
+# ---------------------------------------------------------------------
+
+def test_signal_rate_uses_actual_nonuniform_time_intervals():
+    cp = Chronoprocess(T=[0.0, 1.0, 3.0], signal=[0.0, 2.0, 8.0])
+    np.testing.assert_allclose(cp.x_rate(), np.array([2.0, 3.0]))
+
+def test_signal_acceleration_uses_midpoint_time_spacing():
+    cp = Chronoprocess(T=[0.0, 1.0, 3.0], signal=[0.0, 2.0, 8.0])
+    np.testing.assert_allclose(cp.x_acceleration(), np.array([2.0 / 1.5]))
+
+def test_signal_rejects_mismatched_length():
+    with pytest.raises(ValueError):
+        Chronoprocess(T=[0.0, 1.0], signal=[1.0])
+
+def test_signal_rejects_nonfinite_values():
+    with pytest.raises(ValueError):
+        Chronoprocess(T=[0.0, 1.0], signal=[0.0, np.nan])
+
+def test_signal_methods_require_signal():
+    cp = Chronoprocess(T=[0.0, 1.0])
+    with pytest.raises(ValueError):
+        cp.x_rate()
+
+def test_carrier_rejects_nonfinite_or_nonincreasing_values():
+    for carrier in ([0.0, np.nan], [0.0, np.inf], [0.0, 0.0], [1.0, 0.0]):
+        with pytest.raises(ValueError):
+            Chronoprocess(T=carrier)

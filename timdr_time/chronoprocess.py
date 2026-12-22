@@ -10,10 +10,11 @@ M/S (chronosignal.tempo/drift, TIMDR-Math-Formalism), G
 ZADNEJ IDENTYFIKACJI miedzy rzutami -- to jest warunek zgodnosci z
 GIA-TIMDR/docs/theory/TIMDR_Branch_Specification.md (nieredukowalnosc
 galezi): Chronoproces NIE twierdzi, ze "czas" jest tym samym obiektem
-matematycznym w M/S, G i K. Kazda metoda ponizej wola WYLACZNIE kod
-juz istniejacy w odpowiednim repo-siostrze -- ten modul NIE dodaje
-zadnej nowej matematyki, tylko orkiestracje trzech juz zbudowanych
-kawalkow.
+matematycznym w M/S, G i K. Zachowuje delegacje do trzech repo-siostr,
+a dodatkowo moze przyjac opcjonalny pomiarowy sygnal x(T) i obliczyc
+jego pierwsza oraz druga roznice wzgledem rzeczywistych odstepow T.
+To rozszerzenie jest operatorem roznicowym na danych pomiarowych, nie
+nowa definicja fizycznego czasu ani mechanizmem pamieci informacji.
 
 T (nosnik) jest jedynym polem dzielonym miedzy trzema rzutami -- i
 nawet ono jest uzywane INACZEJ w kazdej galezi:

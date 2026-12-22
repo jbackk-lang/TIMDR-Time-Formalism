@@ -1,32 +1,34 @@
 """
 timdr_time/chronoprocess.py
 
-Chronoproces Xi=(T,x,Gamma,phi): kontener TRZECH NIEZALEZNYCH rzutow
-wspolnego nosnika T na obiekty natywne dla kazdej galezi TIMDR --
+Chronoproces Xi=(T,x,Gamma,phi): kontener TRZECH ODRĘBNYCH FORMALNIE
+rzutow wspolnego nosnika T na obiekty natywne dla galezi TIMDR --
 M/S (chronosignal.tempo/drift, TIMDR-Math-Formalism), G
 (chronocongruence.make_congruence_mesh, TIMDR-Geometry-Formalism), K
 (phase_sync.instantaneous_phase/interference, TIMDR-Modal-Formalism).
 
-ZADNEJ IDENTYFIKACJI miedzy rzutami -- to jest warunek zgodnosci z
-GIA-TIMDR/docs/theory/TIMDR_Branch_Specification.md (nieredukowalnosc
-galezi): Chronoproces NIE twierdzi, ze "czas" jest tym samym obiektem
-matematycznym w M/S, G i K. Zachowuje delegacje do trzech repo-siostr,
-a dodatkowo moze przyjac opcjonalny pomiarowy sygnal x(T) i obliczyc
-jego pierwsza oraz druga roznice wzgledem rzeczywistych odstepow T.
-To rozszerzenie jest operatorem roznicowym na danych pomiarowych, nie
-nowa definicja fizycznego czasu ani mechanizmem pamieci informacji.
+RZUTY MAJA ODRĘBNE TYPY I OPERATORY, ale ich formalna odrębność nie
+oznacza ontologicznego odizolowania gałęzi ani braku możliwych relacji
+między nimi. Każde przejście między reprezentacjami wymaga jawnego
+odwzorowania i osobnej walidacji; nie wolno ani utożsamiać operatorów,
+ani z góry wykluczać związku między opisywanymi procesami.
+Chronoproces zachowuje delegacje do repo-siostr, a dodatkowo przyjmuje
+opcjonalny pomiarowy sygnał x(T) i oblicza jego pierwszą oraz drugą
+różnicę względem rzeczywistych odstępów T. To rozszerzenie jest
+operatorem różnicowym na danych pomiarowych, nie nową definicją
+fizycznego czasu ani mechanizmem pamięci informacji.
 
-T (nosnik) jest jedynym polem dzielonym miedzy trzema rzutami -- i
-nawet ono jest uzywane INACZEJ w kazdej galezi:
+T (nośnik) jest wspólnym wejściem, ale jest używany inaczej w każdej
+projekcji formalnej:
   - M/S czyta T jako znaczniki czasu i ROZNICZKUJE je (tempo=diff(T)).
   - G czyta T jako os "t" siatki Gamma(t,s) -- potrzebuje DODATKOWO
     domeny I (s_values), ktora nie pochodzi z T w ogole.
   - K NIE uzywa T do zdefiniowania modalnosci -- modalnosc (f,phi,A)
     jest niezalezna od T; T sluzy tylko jako punkty, w ktorych
     OCENIAMY jej faze/interferencje.
-Ta niejednorodnosc jest ZAMIERZONA, nie niedopatrzeniem -- to jest
-dokladnie to, co "trzy niezalezne rzuty, zero identyfikacji" ma
-znaczyc konkretnie w kodzie. Pelny opis: GIA-TIMDR/docs/theory/
+Ta niejednorodnosc jest zamierzona: metody zachowują różne typy
+matematyczne i kontrakty obliczeniowe. Nie oznacza to ontologicznej
+niezależności gałęzi ani zakazu budowania jawnych, sprawdzalnych mostów. Pelny opis: GIA-TIMDR/docs/theory/
 TIMDR_Chronoprocess.md.
 
 UWAGA O ZALEZNOSCIACH: ten modul wymaga TIMDR-Math-Formalism,
@@ -93,7 +95,10 @@ __all__ = ["Chronoprocess"]
 class Chronoprocess:
     """Xi=(T,x,Gamma,phi) -- patrz naglowek modulu.
 
-    T: wspolny nosnik (np. znaczniki czasu), >= 2 punkty.
+    T: wspólny nośnik (np. znaczniki czasu), >= 2 punkty.
+    signal: opcjonalny, rzeczywisty pomiar x(T), próbka do próbki z T.
+    Projekcje mają odrębne kontrakty; relacje między nimi wymagają
+    jawnych odwzorowań i walidacji, a nie założenia ontologicznej izolacji.
     """
 
     T: np.ndarray

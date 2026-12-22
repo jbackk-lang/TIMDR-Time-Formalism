@@ -17,8 +17,11 @@ TIMDR-Modal-Formalism jako repo-siostry obok TIMDR-Time-Formalism
 (patrz timdr_time/_bootstrap.py) -- bez nich import `timdr_time`
 rzuci czytelny ImportError.
 
-UWAGA: ten plik zostal odtad faktycznie uruchomiony przez uzytkownika
-(`pytest tests/ -v`) -- ZWERYFIKOWANE, 8/8 testow przeszlo.
+STATUS TESTÓW: historyczne 8/8 testów bazowych zostało uruchomione
+przez użytkownika przed dodaniem sześciu testów sygnałowych. Obecny
+plik zawiera 14 testów; nie należy przypisywać wyniku 8/8 całemu
+aktualnemu zestawowi. Wykonanie wszystkich 14 testów po rozszerzeniu
+wymaga osobnego przebiegu pytest.
 """
 import numpy as np
 import pytest
